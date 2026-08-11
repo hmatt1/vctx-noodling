@@ -1,0 +1,25 @@
+{
+    "name": "vctx-lang Environment",
+    "image": "ghcr.io/hmatt1/vctx-lang:latest",
+    
+    "runArgs": ["--entrypoint", "/bin/sh"],
+    "overrideCommand": true,
+
+    "postCreateCommand": "cp .devcontainer/vctx /usr/local/bin/vctx && chmod +x /usr/local/bin/vctx",
+    "postAttachCommand": "/usr/local/bin/vctx lsp &",
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "tamasfe.even-better-toml",
+                "llvm-vs-code-extensions.vscode-mlir",
+                "${containerWorkspaceFolder}/.devcontainer/vctx-language-support.vsix"
+            ],
+            "settings": {
+                "editor.formatOnSave": true
+            }
+        }
+    },
+    
+    "remoteUser": "root"
+}
