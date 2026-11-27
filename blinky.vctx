@@ -2,26 +2,38 @@
 // 1. Counter Component
 // ==========================================
 
-component Counter(out val: u24) {
-    // 24-bit counter is large enough to see a blink on a 27 MHz clock
-    reg count: u24 = 0
-    count <= (count + 1) as u24
+component Counter(out val: u27) {
+    // 27-bit counter for clearly visible blinks on a 27 MHz clock
+    reg count: u27 = 0
+    count <= (count + 1) as u27
     val := count
 }
 
 // ==========================================
-// 2. Blinky Component (Top Level)
+// 2. Blinky Component (Top Level - all 6 on-board LEDs)
 // ==========================================
 
-component Blinky(out led: u1) {
-    wire count_val: u24
-    
+component Blinky(
+    out led0: u1,
+    out led1: u1,
+    out led2: u1,
+    out led3: u1,
+    out led4: u1,
+    out led5: u1
+) {
+    wire count_val: u27
+
     // Instantiate the Counter, connecting its output to count_val
     Counter(count_val)
-    
-    // Continuously assign the MSB of the counter to the LED output
-    // Bit 23 will toggle roughly every 0.31 seconds at 27 MHz
-    led := count_val[23]
+
+    // Binary counter across all 6 on-board LEDs (at 27 MHz:
+    // bit 22 toggles ~every 0.15s, bit 26 toggles ~every 2.5s)
+    led0 := count_val[22]
+    led1 := count_val[23]
+    led2 := count_val[24]
+    led3 := count_val[25]
+    led4 := count_val[26]
+    led5 := ~count_val[24]
 }
 
 // ==========================================
@@ -29,24 +41,30 @@ component Blinky(out led: u1) {
 // ==========================================
 
 sim TestCounter {
-    wire out_val: u24
-    
+    wire out_val: u27
+
     Counter(out_val)
-    
+
     assert(out_val == 0, "Counter should start at 0")
-    
+
     cycle(1)
     assert(out_val == 1, "Counter should increment to 1")
-    
+
     cycle(5)
     assert(out_val == 6, "Counter should be 6 after 5 more cycles")
 }
 
 sim TestBlinky {
-    wire out_led: u1
-    
-    Blinky(out_led)
-    
-    // Before any cycles, the counter is 0, so bit 23 is 0
-    assert(out_led == 0, "LED should start off")
+    wire l0: u1
+    wire l1: u1
+    wire l2: u1
+    wire l3: u1
+    wire l4: u1
+    wire l5: u1
+
+    Blinky(l0, l1, l2, l3, l4, l5)
+
+    // Before any cycles, the counter is 0
+    assert(l0 == 0, "LED0 should start at 0")
+    assert(l5 == 1, "LED5 should start inverted at 1")
 }

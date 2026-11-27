@@ -1,6 +1,8 @@
 # vctx generated files
 *.sv
 *.vcd
+linked_debug.mlir
+.cascade_cache/
 
 # Synthesis & PnR outputs
 *.json

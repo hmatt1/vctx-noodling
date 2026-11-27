@@ -4,10 +4,12 @@ set -euo pipefail
 SRC_FILE="blinky.vctx"
 BASENAME="blinky"
 TOP_MODULE="blinky_Blinky"
-CST_FILE="board.cst"
+CST_FILE="${CST_FILE:-tangprimer20k.cst}"
 
-DEVICE="${DEVICE:-GW1NR-LV9QN88PC6/I5}"
-FAMILY="${FAMILY:-GW1N-9C}"
+DEVICE="${DEVICE:-GW2A-LV18PG256C8/I7}"
+FAMILY="${FAMILY:-GW2A-18C}"
+PACK_FLAGS="${PACK_FLAGS:---done_as_gpio --ready_as_gpio}"
+VCTX_BIN="${VCTX_BIN:-$([ -x ./vctx ] && echo ./vctx || echo vctx)}"
 
 BUILD_DIR="build"
 SV_FILE="${BUILD_DIR}/${BASENAME}.sv"
@@ -23,7 +25,7 @@ for f in "$SRC_FILE" "$CST_FILE"; do
 done
 
 echo "1. Compiling VCTX to SystemVerilog"
-vctx sv "$SRC_FILE"
+"$VCTX_BIN" sv "$SRC_FILE"
 
 if [ ! -f "$SV_FILE" ]; then
     echo "Error: expected $SV_FILE after 'vctx sv'"
@@ -48,6 +50,7 @@ nextpnr-himbaechel \
     --write "$PNR_FILE"
 
 echo "4. Packing bitstream with gowin_pack"
-gowin_pack -d "$FAMILY" -o "$BITSTREAM" "$PNR_FILE"
+# shellcheck disable=SC2086
+gowin_pack -d "$FAMILY" $PACK_FLAGS -o "$BITSTREAM" "$PNR_FILE"
 
 echo "Success! Bitstream saved to ${BITSTREAM}"

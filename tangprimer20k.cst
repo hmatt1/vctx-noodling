@@ -1,0 +1,30 @@
+// Tang Primer 20K Dock Constraints File (GW2A-LV18PG256C8/I7)
+
+// System Clock (27 MHz)
+IO_LOC "clk" H11;
+IO_PORT "clk" IO_TYPE=LVCMOS33;
+
+// Active-high reset on DIP switch 2 (E9)
+// Keep DIP switch 1 (B10 / RECONFIG_N) DOWN for programming/running.
+IO_LOC "rst" E9;
+IO_PORT "rst" IO_TYPE=LVCMOS15 PULL_MODE=DOWN;
+
+// All 6 on-board LEDs (active-low on Tang Primer 20K Dock)
+// C13/A13 are dual-purpose DONE/READY pins -> pass --done_as_gpio --ready_as_gpio to gowin_pack
+IO_LOC "led0" C13;
+IO_PORT "led0" IO_TYPE=LVCMOS33;
+
+IO_LOC "led1" A13;
+IO_PORT "led1" IO_TYPE=LVCMOS33;
+
+IO_LOC "led2" N16;
+IO_PORT "led2" IO_TYPE=LVCMOS33;
+
+IO_LOC "led3" N14;
+IO_PORT "led3" IO_TYPE=LVCMOS33;
+
+IO_LOC "led4" L14;
+IO_PORT "led4" IO_TYPE=LVCMOS33;
+
+IO_LOC "led5" L16;
+IO_PORT "led5" IO_TYPE=LVCMOS33;
